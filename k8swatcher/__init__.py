@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from typing import Generator, List, Optional, Dict, Any, Callable, Pattern
 from abc import ABC
 import enum
-from kubernetes import client, config, kubernetes
+from kubernetes import client, config, watch
 import sys
 from random import randint
 
@@ -87,7 +87,7 @@ class K8sWatcher:
 
         self.k8s_watch_config = k8s_watch_config
 
-        api_client = getattr(kubernetes.client,self.k8s_watch_config.sdk_client_class_name)()
+        api_client = getattr(client,self.k8s_watch_config.sdk_client_class_name)()
         api_client_function = getattr(api_client,self.k8s_watch_config.sdk_list_function_name)
         
         if k8s_watch_config.sdk_client_class_name not in self.sdk_clients:
@@ -166,7 +166,7 @@ class K8sWatcher:
 
         while True:
             k8s_list_function_args = self.get_k8s_list_function_args(k8s_watch_config, self.resource_version)
-            k8s_watch = kubernetes.watch.Watch()
+            k8s_watch = watch.Watch()
 
             sdk_list_function = self.get_sdk_list_function(k8s_watch_config)
 
